@@ -1,0 +1,16 @@
+{
+  "appId": "app.rendayt.mobile",
+  "appName": "Rendayt",
+  "webDir": "../public",
+  "server": {
+    "url": "https://rendayt.onrender.com",
+    "cleartext": false,
+    "allowNavigation": ["rendayt.onrender.com", "accounts.google.com", "*.google.com"]
+  },
+  "plugins": {
+    "AdMob": {
+      "androidAppId": "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY",
+      "iosAppId": "ca-app-pub-XXXXXXXXXXXXXXXX~ZZZZZZZZZZ"
+    }
+  }
+}
