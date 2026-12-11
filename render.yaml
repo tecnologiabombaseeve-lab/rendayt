@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: rendayt
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rendayt-db
+          property: connectionString
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false
+      - key: ASAAS_ENV
+        value: sandbox
+      - key: ASAAS_API_KEY
+        sync: false
+      - key: ASAAS_WEBHOOK_TOKEN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADSENSE_CLIENT_ID
+        sync: false
+      - key: ADSENSE_SLOT_DASHBOARD
+        sync: false
+      - key: ADSENSE_SLOT_WALLET
+        sync: false
+      - key: ECPM_BRL
+        value: "6.00"
+
+databases:
+  - name: rendayt-db
+    plan: free
+    databaseName: rendayt
+    user: rendayt_user
