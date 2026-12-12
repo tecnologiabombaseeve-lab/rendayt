@@ -1,0 +1,26 @@
+{
+  "name": "rendayt",
+  "version": "4.0.0",
+  "description": "Rendayt — carteira digital que rende todo dia",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.4.0",
+    "express-session": "^1.18.0",
+    "connect-pg-simple": "^9.0.1",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "csrf-csrf": "^3.0.6",
+    "express-validator": "^7.2.0",
+    "pg": "^8.13.0",
+    "dotenv": "^16.4.5",
+    "cookie-parser": "^1.4.7"
+  }
+}
