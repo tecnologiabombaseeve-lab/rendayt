@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#09090b" />
+<title>Rendayt | Sua conta que rende</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  :root{
+    --bg:#09090b; --glass:rgba(24,24,27,.65); --glass-border:rgba(255,255,255,.08);
+    --txt:#f4f4f5; --muted:#a1a1aa; --accent:#ff3333;
+    --accent-gradient:linear-gradient(135deg,#ff3333,#ff004c,#b30059);
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:'Inter',sans-serif;}
+  body{
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 50% 0%,rgba(255,51,51,.15) 0%,transparent 50%),
+      radial-gradient(circle at 100% 100%,rgba(179,0,89,.1) 0%,transparent 50%);
+    background-attachment:fixed; color:var(--txt); font-size:15px; line-height:1.5; min-height:100vh;
+  }
+  .app{display:flex;min-height:100vh}
+  .sidebar{
+    width:260px;padding:24px 16px;background:var(--glass);backdrop-filter:blur(20px);
+    border-right:1px solid var(--glass-border);display:none;flex-direction:column;gap:8px;
+    position:fixed;height:100vh;z-index:10;
+  }
+  @media(min-width:900px){.sidebar{display:flex}.main{margin-left:260px}.bottomnav{display:none !important}}
+  .logo{display:flex;align-items:center;gap:12px;padding:0 10px 32px}
+  .logo-icon{
+    width:40px;height:40px;background:var(--accent-gradient);border-radius:12px;
+    display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;
+    box-shadow:0 4px 15px rgba(255,51,51,.4);
+  }
+  .logo-text{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .navbtn{
+    display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;
+    color:var(--muted);background:transparent;border:0;width:100%;text-align:left;
+    font-size:15px;font-weight:500;cursor:pointer;transition:.2s;
+  }
+  .navbtn:hover{background:rgba(255,255,255,.05);color:var(--txt)}
+  .navbtn.active{background:rgba(255,51,51,.1);color:var(--accent);border-left:3px solid var(--accent)}
+  .main{flex:1;padding:24px 20px 100px;max-width:960px;margin:0 auto;width:100%}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+  .topbar h1{font-size:28px;font-weight:800;letter-spacing:-1px}
+  .topbar .sub{font-size:14px;color:var(--muted);margin-top:4px}
+  .wallet-pill{
+    display:flex;align-items:center;gap:8px;background:var(--glass);
+    border:1px solid var(--glass-border);padding:10px 16px;border-radius:100px;
+    font-weight:700;font-size:14px;backdrop-filter:blur(10px);
+  }
+  .avatar{
+    width:44px;height:44px;border-radius:50%;background:var(--glass);
+    border:1px solid var(--glass-border);display:grid;place-items:center;
+    font-weight:700;overflow:hidden;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .tab{display:none;animation:fade .3s ease}
+  .tab.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card{
+    background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-border);
+    border-radius:var(--radius);padding:24px;margin-bottom:16px;
+    box-shadow:0 8px 32px rgba(0,0,0,.3);
+  }
+  .card-title{
+    font-size:12px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--muted);font-weight:700;margin-bottom:20px;
+  }
+  .hero{
+    background:linear-gradient(145deg,rgba(30,30,35,.8),rgba(10,10,12,.9));
+    backdrop-filter:blur(20px);border:1px solid var(--glass-border);
+    border-radius:var(--radius);padding:28px;position:relative;overflow:hidden;
+    margin-bottom:20px;
+  }
+  .hero::before{
+    content:'';position:absolute;top:-50px;right:-50px;width:250px;height:250px;
+    background:var(--accent);filter:blur(100px);opacity:.3;
+  }
+  .hero-label{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:6px}
+  .hero-value{font-size:42px;font-weight:800;letter-spacing:-2px}
+  .hero-sub{font-size:13px;color:var(--muted);margin-top:4px}
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;
+    padding-top:18px;border-top:1px dashed rgba(255,255,255,.1);
+  }
+  .stats div span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  .stats div b{font-size:16px;font-weight:700}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:14px;padding:14px 20px;font-weight:600;font-size:14.5px;
+    border:0;cursor:pointer;transition:.2s;text-decoration:none;
+  }
+  .btn.primary{background:var(--accent-gradient);color:#fff;box-shadow:0 8px 25px rgba(255,51,51,.3)}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.outline{background:var(--glass);border:1px solid var(--glass-border);color:var(--txt)}
+  .btn.outline:hover{background:rgba(255,255,255,.05)}
+  .btn.small{padding:10px 14px;font-size:13px;border-radius:10px}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .grid{display:grid;gap:16px}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+  .input-group{margin-bottom:14px}
+  .input-group label{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:8px}
+  .input-group input{
+    width:100%;background:rgba(0,0,0,.3);border:1px solid var(--glass-border);
+    color:var(--txt);padding:14px;border-radius:12px;font-size:15px;outline:none;
+  }
+  .input-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,51,51,.15)}
+  .tx{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--glass-border)}
+  .tx:last-child{border-bottom:0}
+  .tx-icon{
+    width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.05);
+    display:grid;place-items:center;font-size:18px;flex-shrink:0;
+  }
+  .tx-info{flex:1}
+  .tx-info b{display:block;font-size:14px;font-weight:600}
+  .tx-info span{font-size:12px;color:var(--muted)}
+  .tx-amount{font-weight:700;font-size:15px}
+  .tx-amount.in{color:#10b981}
+  .tx-amount.out{color:var(--accent)}
+  .bottomnav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--glass);
+    backdrop-filter:blur(20px);border-top:1px solid var(--glass-border);
+    padding:10px 4px;justify-content:space-around;z-index:50;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  }
+  .bottomnav .navbtn{
+    flex-direction:column;gap:3px;font-size:10px;padding:8px 4px;flex:1;
+    text-align:center;border:0;background:transparent;color:var(--muted);
+  }
+  .bottomnav .navbtn.active{color:var(--accent)}
+  .bottomnav .navbtn .ico{font-size:20px}
+  .toast-wrap{
+    position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:999;
+    display:flex;flex-direction:column;gap:8px;pointer-events:none;width:90%;max-width:400px;
+  }
+  .toast{
+    background:rgba(30,30,35,.9);backdrop-filter:blur(10px);
+    border:1px solid var(--glass-border);color:var(--txt);padding:14px 18px;
+    border-radius:12px;font-weight:500;text-align:center;animation:pop .3s;
+  }
+  .toast.err{background:rgba(255,51,51,.2);border-color:rgba(255,51,51,.5);color:#ffb3b3}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #authOverlay{
+    position:fixed;inset:0;background:var(--bg);z-index:1000;display:none;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  #authOverlay.show{display:flex}
+  .offer-btn{
+    display:flex;align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.05);border:1px solid var(--glass-border);
+    padding:16px;border-radius:12px;margin-bottom:12px;text-decoration:none;color:var(--txt);
+  }
+  .offer-btn:hover{background:rgba(255,255,255,.1);border-color:var(--accent)}
+  .offer-arrow{color:var(--accent);font-size:20px}
+  .goal-card{
+    background:rgba(255,255,255,.04);border:1px solid var(--glass-border);
+    border-radius:14px;padding:16px;margin-bottom:12px;
+  }
+  .goal-head{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600}
+  .goal-bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:8px 0}
+  .goal-bar i{display:block;height:100%;background:var(--accent-gradient)}
+  .goal-actions{display:flex;gap:8px;margin-top:10px}
+  .qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .qrbox .qr{background:#fff;padding:8px;border-radius:12px;min-width:160px;min-height:160px;display:grid;place-items:center}
+  .qrbox .qr img{max-width:160px}
+  .payload code{
+    display:block;word-break:break-all;font-size:11px;background:#0d131b;
+    border:1px solid var(--glass-border);border-radius:10px;padding:8px;
+    max-height:90px;overflow:auto;color:#a7f3d0;margin-top:6px;
+  }
+  .note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-block}
+  .badge.ok{background:rgba(16,185,129,.15);color:#34d399}
+  .badge.warn{background:rgba(245,158,11,.15);color:#f59e0b}
+</style>
+</head>
+<body>
+
+<div id="authOverlay">
+  <div class="card" style="max-width:400px;width:100%;text-align:center;padding:44px 24px">
+    <div class="logo-icon" style="margin:0 auto 20px;width:72px;height:72px;font-size:34px;border-radius:20px">R</div>
+    <h2 style="font-size:26px;font-weight:800;margin-bottom:8px">Bem-vindo ao Rendayt</h2>
+    <p style="color:var(--muted);margin-bottom:28px">Sua conta que rende de verdade.</p>
+    <a href="/auth/google" class="btn primary block">Entrar com Google</a>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">R</div><div class="logo-text">Rendayt</div></div>
+    <button class="navbtn active" data-tab="dash"><span class="ico">◈</span> Início</button>
+    <button class="navbtn" data-tab="tasks"><span class="ico">◆</span> Tarefas</button>
+    <button class="navbtn" data-tab="wallet"><span class="ico">▤</span> Carteira</button>
+    <button class="navbtn" data-tab="invest"><span class="ico">▲</span> Investir &amp; Metas</button>
+    <button class="navbtn" data-tab="invite"><span class="ico">◈</span> Convidar</button>
+    <button class="navbtn" data-tab="profile"><span class="ico">●</span> Perfil</button>
+    <button class="navbtn" data-tab="admin" id="adminTab" style="display:none"><span class="ico">⚙</span> Admin</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Início</h1><div class="sub" id="pageSub">Visão geral da sua conta</div></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="wallet-pill">R$ <span id="topBalance">0,00</span></div>
+        <div class="avatar" id="avatar">?</div>
+      </div>
+    </div>
+
+    <!-- DASH -->
+    <section class="tab active" id="tab-dash">
+      <div class="hero">
+        <div class="hero-label">Saldo disponível (rende automaticamente)</div>
+        <div class="hero-value">R$ <span id="dashBalance">0,00</span></div>
+        <div class="hero-sub">Perfil atual: <b id="dashStrategy">Conservador</b> · <span id="dashRate">--</span>% a.a.</div>
+        <div class="stats">
+          <div><span>Pontos</span><b id="dashPoints">0</b></div>
+          <div><span>Investido (metas)</span><b id="dashInvested">R$ 0,00</b></div>
+          <div><span>Rendimento total</span><b id="dashYield">R$ 0,00</b></div>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <button class="btn primary block" onclick="go('tasks')">Ganhar com Tarefas</button>
+        <button class="btn outline block" onclick="go('wallet')">Depositar via Pix</button>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">Últimas movimentações</div>
+        <div id="dashTx"></div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section class="tab" id="tab-tasks">
+      <div class="card">
+        <div class="card-title">Tarefas disponíveis</div>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px">
+          Complete as ofertas para ganhar Rendayts. O crédito acontece quando o anunciante confirma.
+        </p>
+        <div id="offersList"><div style="text-align:center;color:var(--muted);padding:20px">Carregando...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Converter pontos em saldo</div>
+        <div class="input-group">
+          <label>Quantidade de pontos (10.000 = R$ 1,00)</label>
+          <input id="convPoints" type="number" min="1" placeholder="10000">
+        </div>
+        <button class="btn primary block" onclick="converterPontos()">Converter para saldo</button>
+        <div class="note">Seus pontos viram saldo em reais e passam a render automaticamente conforme o seu perfil.</div>
+      </div>
+    </section>
+
+    <!-- WALLET -->
+    <section class="tab" id="tab-wallet">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Depositar via Pix</div>
+          <div class="input-group">
+            <label>Valor (mín R$ 5)</label>
+            <input id="depAmount" type="number" min="5" step="0.01" placeholder="100,00">
+          </div>
+          <button class="btn primary block" id="depBtn" onclick="gerarPix()">Gerar QR Code</button>
+          <div id="pixResult"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Sacar via Pix</div>
+          <div class="input-group">
+            <label>Valor (R$)</label>
+            <input id="wdAmount" type="number" min="1" step="0.01" placeholder="50,00">
+          </div>
+          <div class="input-group">
+            <label>Chave Pix</label>
+            <input id="wdKey" type="text" placeholder="CPF, e-mail, telefone...">
+          </div>
+          <button class="btn primary block" onclick="sacar()">Solicitar Saque</button>
+          <div class="note">O saque usa o caixa real da plataforma. Se o repasse do anunciante ainda não chegou, o saque fica retido.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Extrato completo</div>
+        <div id="walletTx"></div>
+      </div>
+    </section>
+
+    <!-- INVEST -->
+    <section class="tab" id="tab-invest">
+      <div class="hero">
+        <div class="hero-label">Carteira Rendayt — rendimento personalizado</div>
+        <div class="hero-value"><span id="blendedAnnual">--</span>% <span style="font-size:14px;color:var(--muted);font-weight:600">a.a. (seu mix)</span></div>
+        <div class="hero-sub">
+          CDI ref.: <b id="cdiRef">--</b>% · IPCA: <b id="ipcaRef">--</b>% · Spread plataforma: <b id="spreadRef">--</b>%
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Escolha seu perfil</div>
+        <div id="strategyList">
+          <div style="text-align:center;color:var(--muted);padding:20px">Carregando perfis...</div>
+        </div>
+        <div class="note">
+          Perfis mais arrojados podem render mais (crédito/cripto), mas envolvem maior risco.
+          Todos têm liquidez diária. O rendimento exibido é uma estimativa baseada nos índices do Banco Central.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Criar meta / investimento</div>
+        <div class="input-group">
+          <label>Nome da meta</label>
+          <input id="goalName" type="text" placeholder="Ex: Reserva de emergência">
+        </div>
+        <div class="input-group">
+          <label>Objetivo (R$)</label>
+          <input id="goalTarget" type="number" min="0" step="0.01" placeholder="1000">
+        </div>
+        <button class="btn primary block" onclick="criarMeta()">Criar meta</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Minhas metas</div>
+        <div id="goalsList"></div>
+      </div>
+    </section>
+
+    <!-- INVITE -->
+    <section class="tab" id="tab-invite">
+      <div class="card" style="text-align:center;padding:40px 24px">
+        <h2 style="font-size:22px;margin-bottom:10px;font-weight:800">Convide amigos</h2>
+        <p style="color:var(--muted);margin-bottom:24px;font-size:14.5px">
+          Você ganha <b>5.000 pontos</b> quando seu amigo entrar pelo seu link e completar a primeira tarefa real.
+        </p>
+        <div class="input-group" style="display:flex;gap:8px">
+          <input id="inviteLink" readonly style="text-align:center">
+          <button class="btn primary" onclick="copiarConvite()">Copiar</button>
+        </div>
+        <div style="margin-top:18px;font-weight:600">
+          Amigos ativados: <span id="refCount" style="color:var(--accent)">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="tab" id="tab-profile">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Sua conta</div>
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:20px">
+            <div class="avatar" id="profileAvatar" style="width:60px;height:60px;font-size:22px">?</div>
+            <div>
+              <b id="profileName" style="font-size:17px">—</b>
+              <div style="color:var(--muted);font-size:13px" id="profileEmail"></div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>CPF (obrigatório para saque)</label>
+            <input id="pCpf" type="text" placeholder="000.000.000-00">
+          </div>
+          <button class="btn primary block" onclick="salvarCpf()">Salvar CPF</button>
+          <a href="/logout" class="btn outline block" style="margin-top:14px">Sair da conta</a>
+          <div style="margin-top:20px;text-align:center;font-size:12px;color:var(--muted);display:flex;justify-content:center;gap:16px">
+            <a href="/termos.html" target="_blank" style="color:var(--muted);text-decoration:underline">Termos de Uso</a>
+            <a href="/privacidade.html" target="_blank" style="color:var(--muted);text-decoration:underline">Política de Privacidade</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Status do sistema</div>
+          <div class="tx"><div class="tx-icon">🔒</div><div class="tx-info"><b>Login</b><span>Google OAuth</span></div><span style="color:#10b981;font-weight:700">OK</span></div>
+          <div class="tx"><div class="tx-icon">⚡</div><div class="tx-info"><b>Pagamentos</b><span>Asaas Pix</span></div><span style="color:#10b981;font-weight:700">OK</span></div>
+          <div class="tx"><div class="tx-icon">📈</div><div class="tx-info"><b>Rendimento</b><span>Yield Engine (BCB)</span></div><span class="badge ok">Ativo</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="tab" id="tab-admin">
+      <div class="card">
+        <div class="card-title">Tesouraria</div>
+        <div id="treasuryInfo" style="font-size:14px;color:var(--muted)">Carregando...</div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">Abastecer tesouraria (repasse de empresa)</div>
+          <div class="input-group"><label>Valor (R$)</label><input id="adminFund" type="number" step="0.01" placeholder="100,00"></div>
+          <button class="btn primary block" onclick="adminFundTreasury()">Registrar aporte</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Retirar lucro da plataforma</div>
+          <div class="input-group"><label>Valor (R$)</label><input id="adminProfit" type="number" step="0.01" placeholder="50,00"></div>
+          <button class="btn outline block" onclick="adminWithdrawProfit()">Registrar retirada</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Rendimento (Yield Engine)</div>
+        <div id="yieldAdminInfo" style="font-size:14px;color:var(--muted)">Carregando...</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn outline small" onclick="adminRunYield()">Rodar acúmulo agora</button>
+          <button class="btn outline small" onclick="adminReloadYield()">Recarregar configuração</button>
+        </div>
+        <div class="grid grid-2" style="margin-top:16px">
+          <div class="input-group"><label>Chave (ex: credit_rate)</label><input id="ycfgKey" type="text" placeholder="credit_rate"></div>
+          <div class="input-group"><label>Valor (ex: 0.16)</label><input id="ycfgVal" type="number" step="0.0001" placeholder="0.16"></div>
+        </div>
+        <button class="btn primary block" onclick="adminSetYieldConfig()">Salvar parâmetro</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Usuários</div>
+        <div id="adminUsers" style="font-size:13px;color:var(--muted)"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottomnav">
+  <button class="navbtn active" data-tab="dash"><span class="ico">◈</span>Início</button>
+  <button class="navbtn" data-tab="tasks"><span class="ico">◆</span>Tarefas</button>
+  <button class="navbtn" data-tab="wallet"><span class="ico">▤</span>Carteira</button>
+  <button class="navbtn" data-tab="invest"><span class="ico">▲</span>Investir</button>
+  <button class="navbtn" data-tab="profile"><span class="ico">●</span>Perfil</button>
+</nav>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+let USER = null;
+let CFG = { strategies: [], benchmarks: null, spread: 0.2 };
+let CSRF_TOKEN = null;
+let pollPix = null;
+
+const fmt = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0);
+const num = n => new Intl.NumberFormat('pt-BR').format(Number(n)||0);
+const brlNum = n => new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(n)||0);
+
+async function getCsrfToken(force=false){
+  if (CSRF_TOKEN && !force) return CSRF_TOKEN;
+  const r = await fetch('/api/csrf-token', { credentials:'include' });
+  CSRF_TOKEN = (await r.json()).csrfToken;
+  return CSRF_TOKEN;
+}
+
+async function api(path, opt={}){
+  const o = { credentials:'include', ...opt, headers:{ 'Content-Type':'application/json', ...(opt.headers||{}) } };
+  if (o.method && o.method !== 'GET') o.headers['x-csrf-token'] = await getCsrfToken();
+  const res = await fetch(path, o);
+  if (res.status === 401){ document.getElementById('authOverlay').classList.add('show'); throw new Error('unauthorized'); }
+  let data;
+  try { data = await res.json(); } catch(e){ throw new Error('Erro na rede.'); }
+  if (!res.ok){
+    if (res.status === 403 && data.error === 'invalid csrf token'){
+      await getCsrfToken(true);
+      o.headers['x-csrf-token'] = CSRF_TOKEN;
+      return (await fetch(path, o)).json();
+    }
+    throw new Error(data.error || 'Erro desconhecido');
+  }
+  return data;
+}
+
+function toast(m, err=false){
+  const el = document.createElement('div');
+  el.className = 'toast' + (err?' err':'');
+  el.textContent = m;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.3s'; setTimeout(()=>el.remove(),300); }, 3000);
+}
+
+async function boot(){
+  try {
+    USER = await api('/api/me');
+    if (USER.isAdmin) document.getElementById('adminTab').style.display = 'flex';
+    await carregarEstrategias();
+    renderAll();
+  } catch(e) {
+    if (e.message !== 'unauthorized') console.error(e);
+  }
+  setInterval(refresh, 20000);
+}
+
+async function refresh(){
+  try {
+    USER = await api('/api/me');
+    renderAll();
+  } catch(e) {}
+}
+
+function renderAll(){
+  if (!USER) return;
+
+  document.getElementById('topBalance').textContent = brlNum(USER.balance);
+  document.getElementById('dashBalance').textContent = brlNum(USER.balance);
+  document.getElementById('dashPoints').textContent = num(USER.points);
+
+  const inv = (USER.goals||[]).reduce((s,g)=>s+Number(g.balance),0);
+  document.getElementById('dashInvested').textContent = fmt(inv);
+  document.getElementById('dashYield').textContent = fmt(USER.yieldTotal);
+
+  const strat = USER.yieldStrategy || 'conservador';
+  const sName = strat.charAt(0).toUpperCase()+strat.slice(1);
+  document.getElementById('dashStrategy').textContent = sName;
+
+  const currentStrat = (CFG.strategies||[]).find(s=>s.id === strat);
+  if (currentStrat) {
+    document.getElementById('dashRate').textContent = Number(currentStrat.blended_annual).toFixed(2);
+    document.getElementById('blendedAnnual').textContent = Number(currentStrat.blended_annual).toFixed(2);
+  }
+
+  document.getElementById('profileName').textContent = USER.name;
+  document.getElementById('profileEmail').textContent = USER.email;
+  document.getElementById('pCpf').value = USER.cpfCnpj || '';
+
+  const av = USER.photo ? `<img src="${USER.photo}">` : USER.name.charAt(0).toUpperCase();
+  document.getElementById('avatar').innerHTML = av;
+  document.getElementById('profileAvatar').innerHTML = av;
+
+  document.getElementById('inviteLink').value = `https://rendayt-3.onrender.com/?ref=${USER.id}`;
+  document.getElementById('refCount').textContent = USER.referralCount || 0;
+
+  renderTx(USER.transactions||[]);
+  renderGoals();
+}
+
+const ICONS = { deposit:'⬇️', withdraw:'⬆️', task:'💼', convert:'🔄', goal:'🎯' };
+function renderTx(txs){
+  const line = t => `
+    <div class="tx">
+      <div class="tx-icon">${ICONS[t.type] || '💰'}</div>
+      <div class="tx-info"><b>${t.label}</b><span>${new Date(t.date).toLocaleString('pt-BR')}</span></div>
+      <div class="tx-amount ${Number(t.amount)>0?'in':'out'}">${Number(t.amount)>0?'+':''}${brlNum(t.amount)}</div>
+    </div>`;
+  const html = txs.length ? txs.map(line).join('') : '<div style="text-align:center;color:var(--muted);padding:20px">Nenhuma movimentação.</div>';
+  document.getElementById('walletTx').innerHTML = html;
+  document.getElementById('dashTx').innerHTML = txs.length
+    ? txs.slice(0,4).map(line).join('')
+    : '<div style="text-align:center;color:var(--muted);padding:20px">Nenhuma movimentação.</div>';
+}
+
+function renderGoals(){
+  const gs = USER.goals || [];
+  const el = document.getElementById('goalsList');
+  if (!gs.length){
+    el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">Você ainda não criou metas.</div>';
+    return;
+  }
+  el.innerHTML = gs.map(g => {
+    const pct = Number(g.target) > 0 ? Math.min(100, (Number(g.balance)/Number(g.target))*100) : 0;
+    return `<div class="goal-card">
+      <div class="goal-head"><span>${g.name}</span><span style="color:var(--accent)">${fmt(g.balance)}</span></div>
+      <div style="font-size:12px;color:var(--muted)">Meta: ${fmt(g.target)}</div>
+      <div class="goal-bar"><i style="width:${pct}%"></i></div>
+      <div class="goal-actions">
+        <button class="btn outline small" onclick="aporteMeta(${g.id})">Aportar</button>
+        <button class="btn outline small" onclick="resgateMeta(${g.id})">Resgatar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function carregarEstrategias(){
+  try {
+    const r = await api('/api/invest/strategies');
+    CFG.strategies = r.strategies;
+    CFG.benchmarks = r.benchmarks;
+    CFG.spread = r.spread;
+
+    document.getElementById('cdiRef').textContent = Number(r.benchmarks.cdi_annual).toFixed(2);
+    document.getElementById('ipcaRef').textContent = Number(r.benchmarks.ipca_annual).toFixed(2);
+    document.getElementById('spreadRef').textContent = (r.spread*100).toFixed(0);
+
+    const cur = USER?.yieldStrategy || 'conservador';
+    document.getElementById('strategyList').innerHTML = r.strategies.map(s => `
+      <div class="goal-card" style="${s.id===cur?'border-color:var(--accent)':''}">
+        <div class="goal-head">
+          <span>${s.name}</span>
+          <span style="color:#10b981">${Number(s.blended_annual).toFixed(2)}% a.a.</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">
+          ${s.mix.map(([a,w]) => `${String(a).toUpperCase()} ${(w*100).toFixed(0)}%`).join(' · ')}
+        </div>
+        <div class="goal-actions">
+          <button class="btn ${s.id===cur?'outline':'primary'} small" onclick="escolherEstrategia('${s.id}')">
+            ${s.id===cur?'Perfil atual':'Escolher'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    if (USER){
+      const c = r.strategies.find(s => s.id === cur);
+      if (c){
+        document.getElementById('blendedAnnual').textContent = Number(c.blended_annual).toFixed(2);
+        document.getElementById('dashRate').textContent = Number(c.blended_annual).toFixed(2);
+      }
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function escolherEstrategia(id){
+  try {
+    await api('/api/invest/strategy', { method:'POST', body: JSON.stringify({ id }) });
+    toast('Perfil atualizado');
+    await refresh();
+    await carregarEstrategias();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function converterPontos(){
+  const pts = parseInt(document.getElementById('convPoints').value);
+  if (!pts || pts < 1) return toast('Digite os pontos', true);
+  try {
+    const r = await api('/api/points/convert', { method:'POST', body: JSON.stringify({ points: pts }) });
+    toast(`Convertido: ${fmt(r.converted_brl)}`);
+    document.getElementById('convPoints').value = '';
+    await refresh();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function gerarPix(){
+  const amount = parseFloat(document.getElementById('depAmount').value);
+  if (!amount || amount < 5) return toast('Mínimo R$ 5,00', true);
+  const btn = document.getElementById('depBtn');
+  btn.disabled = true; btn.textContent = 'Gerando...';
+  try {
+    const ch = await api('/api/wallet/pix/charge', { method:'POST', body: JSON.stringify({ amount }) });
+    document.getElementById('pixResult').innerHTML = `
+      <div class="qrbox">
+        <div class="qr"><img src="data:image/png;base64,${ch.qrCodeImage}"></div>
+        <div class="payload">
+          <label style="font-size:12px;color:var(--muted)">Pix copia e cola</label>
+          <code>${ch.copyPaste}</code>
+          <button class="btn outline small" style="margin-top:8px" onclick="copiar(\`${ch.copyPaste}\`)">Copiar</button>
+          <div class="note">Aguardando pagamento...</div>
+        </div>
+      </div>`;
+    startPixPoll(amount);
+  } catch(e) { toast(e.message, true); }
+  btn.disabled = false; btn.textContent = 'Gerar QR Code';
+}
+
+function startPixPoll(amount){
+  if (pollPix) clearInterval(pollPix);
+  const before = Number(USER.balance);
+  pollPix = setInterval(async () => {
+    try {
+      const me = await api('/api/me');
+      if (Number(me.balance) > before + amount - 0.01){
+        clearInterval(pollPix);
+        USER = me; renderAll();
+        toast(`Depósito de ${fmt(amount)} creditado!`);
+        document.getElementById('pixResult').innerHTML =
+          '<div class="note" style="color:#10b981;font-weight:700;margin-top:10px">✅ Depósito confirmado!</div>';
+        document.getElementById('depAmount').value = '';
+      }
+    } catch(e) {}
+  }, 5000);
+}
+
+function copiar(t){
+  if (navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('Copiado!')).catch(()=>toast('Erro ao copiar', true));
+  } else {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Copiado!'); } catch(e){ toast('Erro', true); }
+    ta.remove();
+  }
+}
+
+async function sacar(){
+  const amount = parseFloat(document.getElementById('wdAmount').value);
+  const key = document.getElementById('wdKey').value.trim();
+  if (!amount || amount < 1) return toast('Valor mínimo R$ 1,00', true);
+  if (!key) return toast('Informe a chave Pix', true);
+  try {
+    await api('/api/withdraw', { method:'POST', body: JSON.stringify({ amount_brl: amount, pixKey: key }) });
+    toast('Saque enviado!');
+    document.getElementById('wdAmount').value = '';
+    document.getElementById('wdKey').value = '';
+    await refresh();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function criarMeta(){
+  const name = document.getElementById('goalName').value.trim();
+  const target = parseFloat(document.getElementById('goalTarget').value) || 0;
+  if (name.length < 2) return toast('Nome inválido', true);
+  try {
+    await api('/api/goals', { method:'POST', body: JSON.stringify({ name, target }) });
+    toast('Meta criada!');
+    document.getElementById('goalName').value = '';
+    document.getElementById('goalTarget').value = '';
+    await refresh();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function aporteMeta(id){
+  const v = prompt('Quanto deseja aportar (R$)?');
+  if (!v) return;
+  const amount = parseFloat(v.replace(',','.'));
+  if (!amount || amount <= 0) return toast('Valor inválido', true);
+  try {
+    await api(`/api/goals/${id}/deposit`, { method:'POST', body: JSON.stringify({ amount_brl: amount }) });
+    toast('Aporte realizado');
+    await refresh();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function resgateMeta(id){
+  const v = prompt('Quanto deseja resgatar (R$)?');
+  if (!v) return;
+  const amount = parseFloat(v.replace(',','.'));
+  if (!amount || amount <= 0) return toast('Valor inválido', true);
+  try {
+    await api(`/api/goals/${id}/withdraw`, { method:'POST', body: JSON.stringify({ amount_brl: amount }) });
+    toast('Resgate realizado');
+    await refresh();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function salvarCpf(){
+  const cpf = document.getElementById('pCpf').value.trim();
+  if (cpf.length < 11) return toast('CPF inválido', true);
+  try {
+    await api('/api/profile/cpf', { method:'POST', body: JSON.stringify({ cpf }) });
+    toast('CPF salvo');
+    await refresh();
+  } catch(e) { toast(e.message, true); }
+}
+
+function copiarConvite(){
+  const i = document.getElementById('inviteLink');
+  i.select();
+  document.execCommand('copy');
+  toast('Link copiado!');
+}
+
+async function carregarOfertas(){
+  try {
+    const list = await api('/api/tasks/available');
+    const el = document.getElementById('offersList');
+    if (!list.length){
+      el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">Nenhuma oferta disponível. Aguarde aprovação das empresas parceiras.</div>';
+      return;
+    }
+    el.innerHTML = list.map(o => `
+      <a href="${o.url}" target="_blank" class="offer-btn">
+        <span>${o.name}</span>
+        <span class="offer-arrow">➔</span>
+      </a>`).join('');
+  } catch(e) {
+    document.getElementById('offersList').innerHTML = '<div style="text-align:center;color:var(--muted)">Erro ao carregar ofertas.</div>';
+  }
+}
+
+async function loadAdmin(){
+  try {
+    const t = await api('/api/admin/treasury');
+    document.getElementById('treasuryInfo').innerHTML = `
+      Caixa disponível: <b style="color:#10b981">${fmt(t.treasury.brl_balance)}</b><br>
+      Receita acumulada (bookkeeping): ${fmt(t.treasury.total_received_brl)}<br>
+      Total pago aos usuários: ${fmt(t.treasury.total_paid_out_brl)}<br>
+      Passivo em saldos: ${fmt(t.liabilities.users_balance + t.liabilities.goals_balance)}<br>
+      Passivo em pontos: ${num(t.liabilities.points_total)} pts (${fmt(t.liabilities.points_liability_brl)})<br>
+      Rendimento pago aos usuários: ${fmt(t.yield.user_gain_total)} · Spread plataforma: ${fmt(t.yield.platform_spread_total)}<br>
+      Modo Yield: <b>${t.config.YIELD_MODE}</b>
+    `;
+
+    const yc = await api('/api/admin/yield/config');
+    document.getElementById('yieldAdminInfo').innerHTML = `
+      CDI: <b>${Number(yc.benchmarks.cdi_annual).toFixed(2)}%</b> ·
+      SELIC: <b>${Number(yc.benchmarks.selic_annual).toFixed(2)}%</b> ·
+      IPCA: <b>${Number(yc.benchmarks.ipca_annual).toFixed(2)}%</b><br>
+      Crédito: <b>${(yc.config.credit_rate*100).toFixed(2)}%</b> ·
+      Cripto: <b>${(yc.config.crypto_rate*100).toFixed(2)}%</b> ·
+      IPCA+: <b>${(yc.config.ipca_premium*100).toFixed(2)}%</b> ·
+      Prefixado: <b>${(yc.config.prefixado_rate*100).toFixed(2)}%</b><br>
+      Spread plataforma: <b>${(yc.config.platform_yield_spread*100).toFixed(0)}%</b>
+    `;
+
+    const u = await api('/api/admin/users');
+    document.getElementById('adminUsers').innerHTML = (u.users||[]).map(x => `
+      <div class="tx">
+        <div class="tx-info">
+          <b>${x.name}</b><span>${x.email} · perfil: ${x.yield_strategy || 'conservador'}</span>
+        </div>
+        <div style="text-align:right">
+          <div>${fmt(x.balance)}</div>
+          <div style="font-size:11px;color:var(--muted)">${num(x.points)} pts</div>
+        </div>
+      </div>`).join('') || 'Sem usuários';
+  } catch(e) { toast(e.message, true); }
+}
+
+async function adminFundTreasury(){
+  const v = parseFloat(document.getElementById('adminFund').value);
+  if (!v || v <= 0) return toast('Valor inválido', true);
+  try {
+    await api('/api/admin/treasury/fund', { method:'POST', body: JSON.stringify({ amount_brl: v }) });
+    toast('Aporte registrado');
+    document.getElementById('adminFund').value = '';
+    loadAdmin();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function adminWithdrawProfit(){
+  const v = parseFloat(document.getElementById('adminProfit').value);
+  if (!v || v <= 0) return toast('Valor inválido', true);
+  try {
+    await api('/api/admin/treasury/withdraw-profit', { method:'POST', body: JSON.stringify({ amount_brl: v }) });
+    toast('Retirada registrada');
+    document.getElementById('adminProfit').value = '';
+    loadAdmin();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function adminRunYield(){
+  try {
+    const r = await api('/api/admin/yield/run', { method:'POST' });
+    toast(`Acúmulo rodado em ${r.processed} usuários`);
+    loadAdmin();
+  } catch(e) { toast(e.message, true); }
+}
+
+async function adminReloadYield(){
+  try {
+    await loadAdmin();
+    toast('Configuração recarregada');
+  } catch(e) { toast(e.message, true); }
+}
+
+async function adminSetYieldConfig(){
+  const key = document.getElementById('ycfgKey').value.trim();
+  const value = parseFloat(document.getElementById('ycfgVal').value);
+  if (!key) return toast('Informe a chave', true);
+  if (isNaN(value)) return toast('Valor inválido', true);
+  try {
+    await api('/api/admin/yield/config', { method:'POST', body: JSON.stringify({ key, value }) });
+    toast('Parâmetro salvo');
+    document.getElementById('ycfgKey').value = '';
+    document.getElementById('ycfgVal').value = '';
+    loadAdmin();
+  } catch(e) { toast(e.message, true); }
+}
+
+const TITLES = {
+  dash:['Início','Visão geral da sua conta'],
+  tasks:['Tarefas','Ganhe pontos reais'],
+  wallet:['Carteira','Depósitos, saques e extrato'],
+  invest:['Investir & Metas','Renda personalizada e objetivos'],
+  invite:['Convidar','Ganhe bônus real'],
+  profile:['Perfil','Sua conta'],
+  admin:['Admin','Tesouraria, usuários e yield']
+};
+
+function go(tab){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-'+tab));
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const [t,s] = TITLES[tab] || ['',''];
+  document.getElementById('pageTitle').textContent = t;
+  document.getElementById('pageSub').textContent = s;
+  if (tab === 'tasks') carregarOfertas();
+  if (tab === 'invest') { carregarEstrategias(); }
+  if (tab === 'admin') loadAdmin();
+}
+
+document.querySelectorAll('.navbtn').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
